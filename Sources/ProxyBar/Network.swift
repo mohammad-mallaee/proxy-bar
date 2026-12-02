@@ -57,6 +57,35 @@ struct RegionReport: Equatable {
 /// enabled service, through the proxy and (optionally) directly.
 enum RegionChecker {
     static let userAgent = "ProxyBar/0.2 (macOS)"
+    static let countryCodes = Set(Locale.Region.isoRegions
+        .filter { $0.identifier.count == 2 && $0.subRegions.isEmpty }
+        .map(\.identifier))
+
+    /// Checks the current exit country for a launch, using only the configured proxy.
+    static func proxyExitCountry(settings: ProxySettings) async -> String? {
+        guard !settings.host.isEmpty, let number = UInt16(exactly: settings.port), number > 0,
+              let port = NWEndpoint.Port(rawValue: number) else { return nil }
+        let endpoint = NWEndpoint.hostPort(host: NWEndpoint.Host(settings.host), port: port)
+        var proxy: ProxyConfiguration
+        switch settings.scheme {
+        case .http: proxy = ProxyConfiguration(httpCONNECTProxy: endpoint)
+        case .socks5: proxy = ProxyConfiguration(socksv5Proxy: endpoint)
+        }
+        proxy.allowFailover = false
+
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.timeoutIntervalForRequest = 10
+        configuration.timeoutIntervalForResource = 15
+        configuration.urlCache = nil
+        configuration.proxyConfigurations = [proxy]
+        let session = URLSession(configuration: configuration)
+        defer { session.invalidateAndCancel() }
+
+        let code = await exitInfo(session)?.country?
+            .trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        guard let code, countryCodes.contains(code) else { return nil }
+        return code
+    }
 
     static func run(settings: ProxySettings, services: [ServiceCheck], includeDirect: Bool) async -> RegionReport {
         let proxied = URLSession(configuration: settings.urlSessionConfiguration())

@@ -7,6 +7,7 @@ struct RegressionChecks {
         try checkProcessIdentity()
         try checkDirectComparisonPreference()
         try checkRegionIntervalMigration()
+        try checkExitCountryLockPreference()
         await checkOverlappingOperations()
         print("Passed all ProxyBar regression checks.")
     }
@@ -73,6 +74,18 @@ struct RegressionChecks {
             let decoded = try decoder.decode(ProxySettings.self, from: JSONEncoder().encode(settings))
             precondition(decoded.regionCheckIntervalSeconds == seconds)
         }
+    }
+
+    static func checkExitCountryLockPreference() throws {
+        let decoder = JSONDecoder()
+        var settings = try decoder.decode(ProxySettings.self, from: Data("{}".utf8))
+        precondition(settings.requiredExitCountry == nil)
+        settings.requiredExitCountry = "DE"
+        let locked = try decoder.decode(ProxySettings.self, from: JSONEncoder().encode(settings))
+        precondition(locked.requiredExitCountry == "DE")
+        settings.requiredExitCountry = nil
+        let unlocked = try decoder.decode(ProxySettings.self, from: JSONEncoder().encode(settings))
+        precondition(unlocked.requiredExitCountry == nil)
     }
 
     @MainActor

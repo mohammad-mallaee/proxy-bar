@@ -19,6 +19,7 @@ If the menu says **Not reachable**, check that your proxy is running and that th
 ## Use the menu bar
 
 - **Check services.** Click the refresh button next to the region summary to check your proxy’s exit country and the services you selected. Open **Settings → Region** for individual results, custom endpoints, and automatic checks.
+- **Lock app launches to an exit country.** In **Settings → Region**, choose an **Exit country lock**. ProxyBar checks the configured proxy before opening, relaunching, or auto-starting a managed app. If the country differs or can’t be verified, the launch is blocked.
 - **Open a terminal with the proxy.** Click the terminal icon and pick a folder, or choose **Copy shell exports** for an existing shell. Select an installed terminal in **Settings → Proxy**. ProxyBar supports Terminal, iTerm, Ghostty, and Kitty.
 - **Manage apps and alerts.** Add more apps or configure per-app startup in **Settings → Apps**. Enable login startup and alerts for proxy outages, recovery, or newly blocked services in **Settings → Proxy**.
 

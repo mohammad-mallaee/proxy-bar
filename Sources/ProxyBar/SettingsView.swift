@@ -199,6 +199,13 @@ private struct AppDetail: View {
 private struct RegionSettings: View {
     @Bindable var store: AppStore
 
+    private static let countryCodes = RegionChecker.countryCodes
+        .sorted { countryName($0).localizedStandardCompare(countryName($1)) == .orderedAscending }
+
+    private static func countryName(_ code: String) -> String {
+        Locale.current.localizedString(forRegionCode: code) ?? code
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             checkControls
@@ -285,6 +292,20 @@ private struct RegionSettings: View {
                 }
                 .labelsHidden()
             }
+
+            LabeledContent("Exit country lock") {
+                Picker("Exit country lock", selection: $store.settings.requiredExitCountry) {
+                    Text("Off").tag(nil as String?)
+                    ForEach(Self.countryCodes, id: \.self) { code in
+                        Text("\(Self.countryName(code)) (\(code))").tag(Optional(code))
+                    }
+                }
+                .labelsHidden()
+            }
+
+            Text("When enabled, managed apps open only if the proxy’s exit country matches, including at startup.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 20)

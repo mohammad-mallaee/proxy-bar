@@ -27,6 +27,8 @@ struct ProxySettings: Codable, Equatable {
     var nodeUseEnvProxy = true
     /// Ask before launching an app while the proxy port isn't reachable.
     var warnWhenProxyDown = true
+    /// Country code required for managed app launches. Nil leaves launches unlocked.
+    var requiredExitCountry: String?
     /// After quitting an app from ProxyBar, kill its leftover processes automatically.
     var cleanupAfterQuit = false
     /// Region check: also test each service without the proxy, to show what the proxy fixes.
@@ -64,6 +66,7 @@ struct ProxySettings: Codable, Equatable {
         lowercaseVariables = try c.decodeIfPresent(Bool.self, forKey: .lowercaseVariables) ?? d.lowercaseVariables
         nodeUseEnvProxy = try c.decodeIfPresent(Bool.self, forKey: .nodeUseEnvProxy) ?? d.nodeUseEnvProxy
         warnWhenProxyDown = try c.decodeIfPresent(Bool.self, forKey: .warnWhenProxyDown) ?? d.warnWhenProxyDown
+        requiredExitCountry = try c.decodeIfPresent(String.self, forKey: .requiredExitCountry)
         cleanupAfterQuit = try c.decodeIfPresent(Bool.self, forKey: .cleanupAfterQuit) ?? d.cleanupAfterQuit
         checkDirectToo = try c.decodeIfPresent(Bool.self, forKey: .checkDirectToo) ?? d.checkDirectToo
         if let seconds = try c.decodeIfPresent(Int.self, forKey: .regionCheckIntervalSeconds) {

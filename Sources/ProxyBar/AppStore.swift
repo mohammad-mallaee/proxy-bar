@@ -30,7 +30,11 @@ final class AppStore {
         didSet {
             guard settings != oldValue else { return }
             persist()
-            if settings.host != oldValue.host || settings.port != oldValue.port || settings.scheme != oldValue.scheme {
+            let endpointChanged = settings.host != oldValue.host || settings.port != oldValue.port || settings.scheme != oldValue.scheme
+            if endpointChanged || settings.requiredExitCountry != oldValue.requiredExitCountry {
+                countryLockGeneration += 1
+            }
+            if endpointChanged {
                 proxyState = .checking
                 proxyProbeGeneration += 1
                 consecutiveProxyFailures = 0
@@ -97,6 +101,7 @@ final class AppStore {
     @ObservationIgnored private var proxyDownNotified = false
     @ObservationIgnored private var proxyProbeGeneration = 0
     @ObservationIgnored private var regionGeneration = 0
+    @ObservationIgnored private var countryLockGeneration = 0
 
     private struct RegionInputs: Equatable {
         let host: String
@@ -267,15 +272,16 @@ final class AppStore {
             return
         }
         await checkProxy()
-        if !proxyState.isUp {
+        if settings.requiredExitCountry == nil && !proxyState.isUp {
             if !interactive {
                 message = "Skipped \(app.name): the proxy at \(settings.host):\(settings.port) isn't reachable."
                 return
             }
             if settings.warnWhenProxyDown && !confirmLaunchWithProxyDown(app) { return }
         }
+        guard await allowsCountryLockedLaunch() else { return }
 
-        // The app may have been opened from the Dock while the probe was running.
+        // The app may have been opened from the Dock while the checks were running.
         guard runningInstances(of: app).isEmpty else {
             message = "\(app.name) is already running. Use Relaunch to restart it through the proxy."
             return
@@ -294,6 +300,27 @@ final class AppStore {
         }
         try? await Task.sleep(for: .seconds(1))
         await refreshApps()
+    }
+
+    private func allowsCountryLockedLaunch() async -> Bool {
+        guard !Task.isCancelled else { return false }
+        guard let required = settings.requiredExitCountry else { return true }
+        let generation = countryLockGeneration
+        let country = await RegionChecker.proxyExitCountry(settings: settings)
+        guard !Task.isCancelled else { return false }
+        guard generation == countryLockGeneration else {
+            message = "Proxy or country lock changed. Try launching again."
+            return false
+        }
+        guard let country else {
+            message = "Country lock: couldn’t verify the exit country."
+            return false
+        }
+        guard country == required else {
+            message = "Country lock: \(country) exit, \(required) required."
+            return false
+        }
+        return true
     }
 
     @discardableResult
@@ -332,6 +359,10 @@ final class AppStore {
 
     func relaunch(_ app: ManagedApp) async {
         _ = await appOperations.run(for: app.bundleID) {
+            // Check before quitting a running app, then verify again before opening it.
+            if !runningInstances(of: app).isEmpty {
+                guard await allowsCountryLockedLaunch() else { return }
+            }
             guard await stopApp(app) else { return }
             try? await Task.sleep(for: .milliseconds(700))
             guard !Task.isCancelled else { return }
