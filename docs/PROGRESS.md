@@ -19,6 +19,7 @@ When you're happy with a round: `git checkout main && git merge feature/v0.2`.
 ### v0.2.2
 
 - Add an exit country lock in Region settings. ProxyBar verifies the proxy’s exit country before opening, restarting, or auto-starting managed apps.
+- Remove the built-in Groq service check from new and existing installations.
 
 ### v0.2.1
 

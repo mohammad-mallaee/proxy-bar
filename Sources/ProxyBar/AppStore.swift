@@ -133,8 +133,10 @@ final class AppStore {
             .flatMap { try? JSONDecoder().decode(ProxySettings.self, from: $0) } ?? ProxySettings()
         apps = defaults.data(forKey: Keys.apps)
             .flatMap { try? JSONDecoder().decode([ManagedApp].self, from: $0) } ?? ManagedApp.defaults()
-        services = defaults.data(forKey: Keys.services)
+        let savedServices = defaults.data(forKey: Keys.services)
             .flatMap { try? JSONDecoder().decode([ServiceCheck].self, from: $0) } ?? ServiceCheck.presets
+        services = savedServices.filter { $0.id != "groq" }
+        if services.count != savedServices.count { persist() }
         start()
     }
 

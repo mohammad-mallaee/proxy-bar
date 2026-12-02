@@ -61,7 +61,6 @@ struct ServiceCheck: Codable, Identifiable, Hashable {
     /// | OpenAI API | 403 unsupported_country_region_territory | 401 |
     /// | xAI API | 403 "not available in your region" | 401 |
     /// | OpenRouter | 403 "Access denied by security policy" | 401 |
-    /// | Groq | 403 "Forbidden" / "Access denied" (also blocks many VPN IPs) | 401 |
     /// | Docker Hub registry | 403 "RBAC: access denied" | 401 |
     static let presets: [ServiceCheck] = [
         ServiceCheck(id: "gemini", name: "Gemini API",
@@ -84,9 +83,6 @@ struct ServiceCheck: Codable, Identifiable, Hashable {
                      blockedStatuses: "403"),
         ServiceCheck(id: "openrouter", name: "OpenRouter",
                      url: "https://openrouter.ai/api/v1/auth/key",
-                     blockedStatuses: "403"),
-        ServiceCheck(id: "groq", name: "Groq",
-                     url: "https://api.groq.com/openai/v1/models",
                      blockedStatuses: "403"),
         ServiceCheck(id: "docker", name: "Docker Hub",
                      url: "https://registry-1.docker.io/v2/",
