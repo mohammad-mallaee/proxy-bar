@@ -16,6 +16,10 @@ When you're happy with a round: `git checkout main && git merge feature/v0.2`.
 
 ## Changelog
 
+### v0.2.2
+
+- Add an exit country lock in Region settings. ProxyBar verifies the proxy’s exit country before opening, restarting, or auto-starting managed apps.
+
 ### v0.2.1
 
 - Add 5-second, 20-second, 1-minute, and 5-minute automatic region checks. Preserve saved schedules and keep the schedule picker visible above the service list.

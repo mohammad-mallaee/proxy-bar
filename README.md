@@ -6,7 +6,7 @@ Launch selected Mac apps with your HTTP or SOCKS5 proxy. From the menu bar, you 
 
 ## Get started
 
-[ProxyBar-0.2.1-macos-arm64.dmg](https://github.com/mohammad-mallaee/proxy-bar/releases/download/v0.2.1/ProxyBar-0.2.1-macos-arm64.dmg)
+[ProxyBar-0.2.2-macos-arm64.dmg](https://github.com/mohammad-mallaee/proxy-bar/releases/download/v0.2.2/ProxyBar-0.2.2-macos-arm64.dmg)
 
 The download requires an **Apple silicon Mac** running **macOS 14 or later**. Have your HTTP or SOCKS5 proxy’s host and port handy.
 
